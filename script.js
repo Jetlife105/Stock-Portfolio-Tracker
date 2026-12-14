@@ -4,10 +4,35 @@ let stocks = JSON.parse(localStorage.getItem("stocks") || "[]");
 const form = document.getElementById("stockForm");
 const stockList = document.getElementById("stockList");
 
+// Save portfolio to local storage
 function saveStocks() {
     localStorage.setItem("stocks", JSON.stringify(stocks));
 }
 
+// Format currency
+function formatCurrency(amount) {
+    return amount.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD"
+    });
+}
+
+// Calculate percentage return
+function calculateReturn(profit, investment) {
+    return investment > 0
+        ? (profit / investment) * 100
+        : null;
+}
+
+// Create a table cell
+function createCell(value, className = "") {
+    const cell = document.createElement("td");
+    cell.textContent = value;
+    cell.className = className;
+    return cell;
+}
+
+// Display portfolio holdings
 function displayStocks() {
     stockList.innerHTML = "";
 
@@ -15,36 +40,56 @@ function displayStocks() {
     let totalValue = 0;
 
     stocks.forEach((stock, index) => {
-        let investment = stock.shares * stock.purchasePrice;
-        let value = stock.shares * stock.currentPrice;
-        let profit = value - investment;
+        const investment = stock.shares * stock.purchasePrice;
+        const value = stock.shares * stock.currentPrice;
+        const profit = value - investment;
+        const stockReturn = calculateReturn(profit, investment);
 
         totalInvestment += investment;
         totalValue += value;
 
         const row = document.createElement("tr");
+        const profitClass = profit >= 0 ? "positive" : "negative";
 
-        const tickerCell = document.createElement("td");
-        tickerCell.textContent = stock.ticker;
-
-        const sharesCell = document.createElement("td");
-        sharesCell.textContent = stock.shares;
-
-        const profitCell = document.createElement("td");
-        profitCell.textContent = "$" + profit.toFixed(2);
-        profitCell.className = profit >= 0 ? "positive" : "negative";
+        row.appendChild(createCell(stock.ticker));
+        row.appendChild(createCell(stock.shares));
+        row.appendChild(createCell(
+            formatCurrency(stock.purchasePrice)
+        ));
+        row.appendChild(createCell(
+            formatCurrency(stock.currentPrice)
+        ));
+        row.appendChild(createCell(formatCurrency(value)));
+        row.appendChild(createCell(
+            formatCurrency(profit), profitClass
+        ));
+        row.appendChild(createCell(
+            stockReturn === null
+                ? "N/A"
+                : stockReturn.toFixed(2) + "%",
+            stockReturn === null ? "" : profitClass
+        ));
 
         const actionCell = document.createElement("td");
+
         const removeButton = document.createElement("button");
         removeButton.textContent = "Remove";
-        removeButton.addEventListener("click", () => removeStock(index));
-        actionCell.appendChild(removeButton);
+        removeButton.className = "remove-btn";
 
-        row.append(tickerCell, sharesCell, profitCell, actionCell);
+        removeButton.addEventListener("click", () => {
+            removeStock(index);
+        });
+
+        actionCell.appendChild(removeButton);
+        row.appendChild(actionCell);
         stockList.appendChild(row);
     });
 
+    // Calculate portfolio totals
     const totalProfit = totalValue - totalInvestment;
+    const portfolioReturn = calculateReturn(
+        totalProfit, totalInvestment
+    );
 
     document.getElementById("investment").textContent =
         totalInvestment.toFixed(2);
@@ -53,22 +98,63 @@ function displayStocks() {
         totalValue.toFixed(2);
 
     const profitElement = document.getElementById("profit");
+
     profitElement.textContent = totalProfit.toFixed(2);
     profitElement.className =
         totalProfit >= 0 ? "positive" : "negative";
+
+    const returnElement = document.getElementById("return");
+
+    returnElement.textContent = portfolioReturn === null
+        ? "N/A"
+        : portfolioReturn.toFixed(2) + "%";
+
+    returnElement.className = portfolioReturn === null
+        ? ""
+        : portfolioReturn >= 0 ? "positive" : "negative";
+
+    document.getElementById("holdings").textContent =
+        stocks.length;
+
+    // Display message when portfolio is empty
+    if (stocks.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 8;
+        cell.textContent = "No stocks added yet.";
+        cell.className = "empty-message";
+
+        row.appendChild(cell);
+        stockList.appendChild(row);
+    }
 }
 
+// Add a new stock
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const ticker = document.getElementById("ticker").value.trim().toUpperCase();
-    const shares = Number(document.getElementById("shares").value);
-    const purchasePrice = Number(document.getElementById("purchasePrice").value);
-    const currentPrice = Number(document.getElementById("currentPrice").value);
+    const ticker = document.getElementById("ticker")
+        .value.trim().toUpperCase();
 
-    if (!ticker || !Number.isFinite(shares) || shares <= 0 ||
+    const shares = Number(
+        document.getElementById("shares").value
+    );
+
+    const purchasePrice = Number(
+        document.getElementById("purchasePrice").value
+    );
+
+    const currentPrice = Number(
+        document.getElementById("currentPrice").value
+    );
+
+    // Validate user input
+    if (!ticker ||
+        !Number.isFinite(shares) || shares <= 0 ||
         !Number.isFinite(purchasePrice) || purchasePrice < 0 ||
         !Number.isFinite(currentPrice) || currentPrice < 0) {
+
         alert("Please enter valid stock information.");
         return;
     }
@@ -85,10 +171,12 @@ form.addEventListener("submit", function(event) {
     form.reset();
 });
 
+// Remove a stock from the portfolio
 function removeStock(index) {
     stocks.splice(index, 1);
     saveStocks();
     displayStocks();
 }
 
+// Load portfolio when the page opens
 displayStocks();
