@@ -9,39 +9,89 @@
 </head>
 <body>
     <div class="container">
-        <h1>Stock Portfolio Tracker</h1>
-        <p>Track your investments and profits!</p>
+        <header>
+            <h1>Stock Portfolio Tracker</h1>
+            <p>Monitor your investments and portfolio performance.</p>
+        </header>
+
+        <h2>Portfolio Overview</h2>
 
         <div class="summary">
-            <h2>Portfolio Summary</h2>
-            <p>Total Investment: $<span id="investment">0.00</span></p>
-            <p>Current Value: $<span id="value">0.00</span></p>
-            <p>Profit/Loss: $<span id="profit">0.00</span></p>
+            <div class="summary-card">
+                <h3>Total Investment</h3>
+                <p>$<span id="investment">0.00</span></p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Current Value</h3>
+                <p>$<span id="value">0.00</span></p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Profit/Loss</h3>
+                <p>$<span id="profit">0.00</span></p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Portfolio Return</h3>
+                <p><span id="return">0.00%</span></p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Holdings</h3>
+                <p id="holdings">0</p>
+            </div>
         </div>
 
-        <h2>Add a Stock</h2>
+        <section class="panel">
+            <h2>Add a Stock</h2>
 
-        <form id="stockForm">
-            <input type="text" id="ticker" placeholder="Stock Symbol (NVDA)" required>
-            <input type="number" id="shares" placeholder="Number of Shares" min="0.000001" step="any" required>
-            <input type="number" id="purchasePrice" placeholder="Purchase Price" min="0" step="any" required>
-            <input type="number" id="currentPrice" placeholder="Current Price" min="0" step="any" required>
-            <button type="submit">Add Stock</button>
-        </form>
+            <form id="stockForm">
+                <input type="text" id="ticker"
+                    placeholder="Stock Symbol (NVDA)" required>
 
-        <h2>My Stocks</h2>
+                <input type="number" id="shares"
+                    placeholder="Number of Shares"
+                    min="0.000001" step="any" required>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Stock</th>
-                    <th>Shares</th>
-                    <th>Profit/Loss</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="stockList"></tbody>
-        </table>
+                <input type="number" id="purchasePrice"
+                    placeholder="Purchase Price"
+                    min="0" step="any" required>
+
+                <input type="number" id="currentPrice"
+                    placeholder="Current Price"
+                    min="0" step="any" required>
+
+                <button type="submit">Add Stock</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>My Holdings</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stock</th>
+                            <th>Shares</th>
+                            <th>Purchase Price</th>
+                            <th>Current Price</th>
+                            <th>Market Value</th>
+                            <th>Profit/Loss</th>
+                            <th>Return</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockList"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <p>Stock Portfolio Tracker | Investment Management Dashboard</p>
+            <p>Stock prices are manually entered.</p>
+        </footer>
     </div>
 
     <script src="script.js"></script>
