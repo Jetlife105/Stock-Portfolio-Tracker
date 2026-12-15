@@ -71,7 +71,18 @@ function displayStocks() {
         ));
 
         const actionCell = document.createElement("td");
+        actionCell.className = "action-buttons";
 
+        // Update price button
+        const updateButton = document.createElement("button");
+        updateButton.textContent = "Update Price";
+        updateButton.className = "edit-btn";
+
+        updateButton.addEventListener("click", () => {
+            updateStockPrice(index);
+        });
+
+        // Remove stock button
         const removeButton = document.createElement("button");
         removeButton.textContent = "Remove";
         removeButton.className = "remove-btn";
@@ -80,7 +91,7 @@ function displayStocks() {
             removeStock(index);
         });
 
-        actionCell.appendChild(removeButton);
+        actionCell.append(updateButton, removeButton);
         row.appendChild(actionCell);
         stockList.appendChild(row);
     });
@@ -116,7 +127,7 @@ function displayStocks() {
     document.getElementById("holdings").textContent =
         stocks.length;
 
-    // Display message when portfolio is empty
+    // Display empty portfolio message
     if (stocks.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
@@ -170,6 +181,37 @@ form.addEventListener("submit", function(event) {
     displayStocks();
     form.reset();
 });
+
+// Update an existing stock's current price
+function updateStockPrice(index) {
+    const stock = stocks[index];
+
+    const input = prompt(
+        "Enter the new current price for " + stock.ticker,
+        stock.currentPrice
+    );
+
+    // Handle cancellation
+    if (input === null) {
+        return;
+    }
+
+    const newPrice = Number(input);
+
+    // Validate the updated price
+    if (input.trim() === "" ||
+        !Number.isFinite(newPrice) ||
+        newPrice < 0) {
+
+        alert("Please enter a valid stock price.");
+        return;
+    }
+
+    stock.currentPrice = newPrice;
+
+    saveStocks();
+    displayStocks();
+}
 
 // Remove a stock from the portfolio
 function removeStock(index) {
