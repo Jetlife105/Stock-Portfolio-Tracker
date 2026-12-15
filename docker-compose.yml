@@ -1,0 +1,8 @@
+
+services:
+  portfolio:
+    build: .
+    container_name: stock-portfolio-tracker
+    ports:
+      - "8080:80"
+    restart: unless-stopped
