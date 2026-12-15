@@ -215,3 +215,21 @@ footer {
         font-size: 24px;
     }
 }
+
+/* Stock management buttons */
+
+.action-buttons {
+    white-space: nowrap;
+}
+
+.edit-btn {
+    background: #38bdf8;
+    color: #101827;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+.edit-btn:hover {
+    background: #0ea5e9;
+}
