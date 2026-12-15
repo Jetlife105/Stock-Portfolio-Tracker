@@ -1,0 +1,59 @@
+
+name: Stock Portfolio Tracker CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate JavaScript syntax
+        run: node --check script.js
+
+      - name: Verify required files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+          test -f Dockerfile
+          test -f docker-compose.yml
+
+      - name: Build Docker image
+        run: docker build -t stock-portfolio-tracker .
+
+      - name: Start Docker container
+        run: |
+          docker run -d \
+            --name portfolio-test \
+            -p 8080:80 \
+            stock-portfolio-tracker
+
+      - name: Test application availability
+        run: |
+          curl --retry 10 --retry-connrefused \
+            --retry-delay 2 --fail \
+            http://localhost:8080
+
+      - name: Verify application content
+        run: |
+          curl -fsS http://localhost:8080 | grep "Stock Portfolio Tracker"
+          curl -fsS http://localhost:8080/script.js > /dev/null
+          curl -fsS http://localhost:8080/style.css > /dev/null
+
+      - name: Stop Docker container
+        if: always()
+        run: docker rm -f portfolio-test || true
