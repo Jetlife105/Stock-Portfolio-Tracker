@@ -1,64 +1,217 @@
 
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
     background-color: #101827;
-    color: white;
+    color: #f8fafc;
     margin: 0;
-    padding: 20px;
+    padding: 30px 20px;
 }
 
 .container {
-    max-width: 900px;
+    max-width: 1200px;
     margin: auto;
+}
+
+header {
+    margin-bottom: 35px;
 }
 
 h1 {
     color: #38bdf8;
+    font-size: 36px;
+    margin-bottom: 10px;
 }
 
+header p {
+    color: #94a3b8;
+}
+
+h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+/* Portfolio dashboard */
+
 .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
     background: #1e293b;
-    padding: 20px;
-    border-radius: 10px;
-    margin: 20px 0;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    transition: transform 0.2s;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    border-color: #38bdf8;
+}
+
+.summary-card h3 {
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: normal;
+    margin: 0 0 15px;
+}
+
+.summary-card p {
+    font-size: 26px;
+    font-weight: bold;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Content panels */
+
+.panel {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    margin-bottom: 25px;
+}
+
+/* Stock entry form */
+
+form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
 }
 
 input {
-    padding: 12px;
-    margin: 5px;
-    border-radius: 5px;
-    border: none;
+    width: 100%;
+    padding: 13px;
+    background: #0f172a;
+    color: white;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+input:focus {
+    outline: 2px solid #38bdf8;
+    border-color: #38bdf8;
 }
 
 button {
     background: #38bdf8;
     color: #101827;
     border: none;
-    padding: 12px;
-    border-radius: 5px;
+    padding: 12px 18px;
+    border-radius: 6px;
     cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
 }
 
 button:hover {
     background: #0ea5e9;
 }
 
+/* Portfolio holdings table */
+
+.table-container {
+    overflow-x: auto;
+}
+
 table {
     width: 100%;
-    margin-top: 20px;
     border-collapse: collapse;
+    white-space: nowrap;
 }
 
 th, td {
-    padding: 12px;
-    border-bottom: 1px solid #475569;
+    padding: 16px 12px;
+    border-bottom: 1px solid #334155;
     text-align: left;
+}
+
+th {
+    background: #0f172a;
+    color: #94a3b8;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+tbody tr:hover {
+    background: #263449;
 }
 
 .positive {
     color: #22c55e;
+    font-weight: bold;
 }
 
 .negative {
     color: #ef4444;
+    font-weight: bold;
+}
+
+.remove-btn {
+    background: #dc2626;
+    color: white;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.remove-btn:hover {
+    background: #b91c1c;
+}
+
+.empty-message {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 40px;
+}
+
+/* Mobile compatibility */
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .summary {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card p {
+        font-size: 24px;
+    }
 }
