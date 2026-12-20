@@ -74,9 +74,7 @@
 
             <form id="stockForm">
 
-                <!-- Stock Search and Autocomplete -->
                 <div class="stock-search-container">
-
                     <input type="text"
                         id="ticker"
                         placeholder="Search stocks (NVDA, Apple...)"
@@ -100,7 +98,6 @@
                         class="selected-company"
                         aria-live="polite">
                     </p>
-
                 </div>
 
                 <input type="number"
@@ -131,6 +128,81 @@
                 Search includes selected popular stocks and ETFs.
                 Other ticker symbols can be entered manually.
             </p>
+        </section>
+
+        <!-- Company Information -->
+        <section class="panel company-section">
+            <h2>Company Information</h2>
+
+            <p class="company-description">
+                Explore company profiles, sectors, industries,
+                and stock exchange information.
+            </p>
+
+            <div id="companyEmpty" class="company-empty">
+                <p>
+                    Select a stock from the search dropdown
+                    to view its company information.
+                </p>
+            </div>
+
+            <div id="companyInfo"
+                class="company-info"
+                aria-live="polite"
+                hidden>
+
+                <div class="company-header">
+
+                    <div id="companyLogo"
+                        class="company-logo"
+                        aria-hidden="true">
+                        --
+                    </div>
+
+                    <div class="company-title">
+                        <h3 id="companyTicker">--</h3>
+                        <p id="companyName">--</p>
+                    </div>
+
+                </div>
+
+                <div class="company-details">
+
+                    <div class="company-detail">
+                        <span>Sector</span>
+                        <strong id="companySector">--</strong>
+                    </div>
+
+                    <div class="company-detail">
+                        <span>Industry</span>
+                        <strong id="companyIndustry">--</strong>
+                    </div>
+
+                    <div class="company-detail">
+                        <span>Exchange</span>
+                        <strong id="companyExchange">--</strong>
+                    </div>
+
+                    <div class="company-detail">
+                        <span>Asset Type</span>
+                        <strong id="companyType">--</strong>
+                    </div>
+
+                </div>
+
+                <div class="company-about">
+                    <h3>About</h3>
+                    <p id="companyAbout">
+                        Company description unavailable.
+                    </p>
+                </div>
+
+                <p class="company-disclaimer">
+                    Company information is provided by a built-in
+                    reference directory and is not updated in real time.
+                </p>
+
+            </div>
         </section>
 
         <!-- Portfolio Holdings -->
@@ -166,7 +238,7 @@
 
             <p>
                 Stock prices are manually entered.
-                Stock search uses a built-in directory.
+                Stock search and company profiles use a built-in directory.
             </p>
         </footer>
     </div>
