@@ -11,67 +11,225 @@ const tickerInput = document.getElementById("ticker");
 const stockSuggestions = document.getElementById("stockSuggestions");
 const selectedCompany = document.getElementById("selectedCompany");
 
-// Built-in directory of 50 popular stocks and ETFs
-const stockDirectory = [
-    { ticker: "AAPL", name: "Apple Inc." },
-    { ticker: "MSFT", name: "Microsoft Corporation" },
-    { ticker: "NVDA", name: "NVIDIA Corporation" },
-    { ticker: "AMZN", name: "Amazon.com Inc." },
-    { ticker: "GOOGL", name: "Alphabet Inc." },
-    { ticker: "GOOG", name: "Alphabet Inc. Class C" },
-    { ticker: "META", name: "Meta Platforms Inc." },
-    { ticker: "TSLA", name: "Tesla Inc." },
-    { ticker: "AMD", name: "Advanced Micro Devices" },
-    { ticker: "INTC", name: "Intel Corporation" },
-    { ticker: "AVGO", name: "Broadcom Inc." },
-    { ticker: "MU", name: "Micron Technology" },
-    { ticker: "QCOM", name: "Qualcomm Inc." },
-    { ticker: "ARM", name: "Arm Holdings" },
-    { ticker: "TSM", name: "Taiwan Semiconductor" },
-    { ticker: "ASML", name: "ASML Holding" },
-    { ticker: "PLTR", name: "Palantir Technologies" },
-    { ticker: "ORCL", name: "Oracle Corporation" },
-    { ticker: "CRM", name: "Salesforce Inc." },
-    { ticker: "ADBE", name: "Adobe Inc." },
-    { ticker: "NFLX", name: "Netflix Inc." },
-    { ticker: "DIS", name: "Walt Disney Company" },
-    { ticker: "SPOT", name: "Spotify Technology" },
-    { ticker: "UBER", name: "Uber Technologies" },
-    { ticker: "SHOP", name: "Shopify Inc." },
-    { ticker: "COIN", name: "Coinbase Global" },
-    { ticker: "HOOD", name: "Robinhood Markets" },
-    { ticker: "SOFI", name: "SoFi Technologies" },
-    { ticker: "JPM", name: "JPMorgan Chase" },
-    { ticker: "BAC", name: "Bank of America" },
-    { ticker: "GS", name: "Goldman Sachs" },
-    { ticker: "V", name: "Visa Inc." },
-    { ticker: "MA", name: "Mastercard Inc." },
-    { ticker: "WMT", name: "Walmart Inc." },
-    { ticker: "COST", name: "Costco Wholesale" },
-    { ticker: "TGT", name: "Target Corporation" },
-    { ticker: "KO", name: "Coca-Cola Company" },
-    { ticker: "PEP", name: "PepsiCo Inc." },
-    { ticker: "MCD", name: "McDonald's Corporation" },
-    { ticker: "SBUX", name: "Starbucks Corporation" },
-    { ticker: "NKE", name: "Nike Inc." },
-    { ticker: "XOM", name: "Exxon Mobil Corporation" },
-    { ticker: "CVX", name: "Chevron Corporation" },
-    { ticker: "LLY", name: "Eli Lilly and Company" },
-    { ticker: "JNJ", name: "Johnson & Johnson" },
-    { ticker: "SPY", name: "SPDR S&P 500 ETF" },
-    { ticker: "VOO", name: "Vanguard S&P 500 ETF" },
-    { ticker: "QQQ", name: "Invesco QQQ Trust" },
-    { ticker: "VTI", name: "Vanguard Total Stock Market ETF" },
-    { ticker: "SCHD", name: "Schwab US Dividend Equity ETF" }
-];
+// Company profile directory
+// Ticker, Name, Sector, Industry, Exchange, Description
 
-// Search by ticker or company name
+const stockDirectory = [
+    ["AAPL", "Apple Inc.", "Technology", "Consumer Electronics", "NASDAQ",
+        "Apple designs consumer electronics, software, and digital services, including the iPhone, Mac, and iPad."],
+
+    ["MSFT", "Microsoft Corporation", "Technology", "Software", "NASDAQ",
+        "Microsoft develops enterprise software, cloud computing services, productivity applications, and artificial intelligence solutions."],
+
+    ["NVDA", "NVIDIA Corporation", "Technology", "Semiconductors", "NASDAQ",
+        "NVIDIA develops graphics processors, accelerated computing platforms, and artificial intelligence technologies."],
+
+    ["AMZN", "Amazon.com Inc.", "Consumer Discretionary", "E-Commerce", "NASDAQ",
+        "Amazon operates online retail, cloud computing, digital entertainment, and logistics services."],
+
+    ["GOOGL", "Alphabet Inc.", "Communication Services", "Internet Services", "NASDAQ",
+        "Alphabet operates Google Search, YouTube, cloud computing services, and artificial intelligence technologies."],
+
+    ["GOOG", "Alphabet Inc. Class C", "Communication Services", "Internet Services", "NASDAQ",
+        "Alphabet develops internet services, digital advertising, cloud computing, and artificial intelligence technologies."],
+
+    ["META", "Meta Platforms Inc.", "Communication Services", "Social Media", "NASDAQ",
+        "Meta operates Facebook, Instagram, WhatsApp, and develops virtual reality and artificial intelligence technologies."],
+
+    ["TSLA", "Tesla Inc.", "Consumer Discretionary", "Automotive", "NASDAQ",
+        "Tesla develops electric vehicles, battery storage systems, solar energy products, and related technologies."],
+
+    ["AMD", "Advanced Micro Devices", "Technology", "Semiconductors", "NASDAQ",
+        "AMD designs processors, graphics cards, and high-performance computing technologies."],
+
+    ["INTC", "Intel Corporation", "Technology", "Semiconductors", "NASDAQ",
+        "Intel develops processors, semiconductor products, and computing technologies."],
+
+    ["AVGO", "Broadcom Inc.", "Technology", "Semiconductors", "NASDAQ",
+        "Broadcom develops semiconductor products and enterprise infrastructure software."],
+
+    ["MU", "Micron Technology", "Technology", "Memory Semiconductors", "NASDAQ",
+        "Micron manufactures memory and storage products for computers, data centers, and electronic devices."],
+
+    ["QCOM", "Qualcomm Inc.", "Technology", "Semiconductors", "NASDAQ",
+        "Qualcomm develops wireless communication technologies and semiconductor products."],
+
+    ["ARM", "Arm Holdings", "Technology", "Semiconductor Design", "NASDAQ",
+        "Arm designs and licenses processor architectures used in mobile devices and computing systems."],
+
+    ["TSM", "Taiwan Semiconductor", "Technology", "Semiconductor Manufacturing", "NYSE",
+        "Taiwan Semiconductor manufactures advanced semiconductor chips for technology companies."],
+
+    ["ASML", "ASML Holding", "Technology", "Semiconductor Equipment", "NASDAQ",
+        "ASML develops lithography equipment used in advanced semiconductor manufacturing."],
+
+    ["PLTR", "Palantir Technologies", "Technology", "Data Analytics Software", "NASDAQ",
+        "Palantir develops data analytics and artificial intelligence software for government and commercial organizations."],
+
+    ["ORCL", "Oracle Corporation", "Technology", "Enterprise Software", "NYSE",
+        "Oracle provides database software, enterprise applications, and cloud infrastructure services."],
+
+    ["CRM", "Salesforce Inc.", "Technology", "Enterprise Software", "NYSE",
+        "Salesforce provides cloud-based customer relationship management and enterprise software."],
+
+    ["ADBE", "Adobe Inc.", "Technology", "Application Software", "NASDAQ",
+        "Adobe develops creative, document management, and digital marketing software."],
+
+    ["NFLX", "Netflix Inc.", "Communication Services", "Entertainment", "NASDAQ",
+        "Netflix provides subscription-based streaming entertainment and original content."],
+
+    ["DIS", "Walt Disney Company", "Communication Services", "Entertainment", "NYSE",
+        "Disney operates entertainment studios, streaming services, television networks, and theme parks."],
+
+    ["SPOT", "Spotify Technology", "Communication Services", "Audio Streaming", "NYSE",
+        "Spotify operates a digital audio streaming platform offering music and podcasts."],
+
+    ["UBER", "Uber Technologies", "Industrials", "Transportation Services", "NYSE",
+        "Uber operates technology platforms for ride sharing, food delivery, and transportation services."],
+
+    ["SHOP", "Shopify Inc.", "Technology", "E-Commerce Software", "NASDAQ",
+        "Shopify provides software and infrastructure for businesses to operate online and retail stores."],
+
+    ["COIN", "Coinbase Global", "Financials", "Digital Asset Services", "NASDAQ",
+        "Coinbase provides cryptocurrency trading, custody, and digital asset services."],
+
+    ["HOOD", "Robinhood Markets", "Financials", "Brokerage Services", "NASDAQ",
+        "Robinhood provides digital brokerage and financial services for individual investors."],
+
+    ["SOFI", "SoFi Technologies", "Financials", "Financial Technology", "NASDAQ",
+        "SoFi provides digital banking, lending, investment, and financial technology services."],
+
+    ["JPM", "JPMorgan Chase", "Financials", "Banking", "NYSE",
+        "JPMorgan Chase provides consumer banking, commercial banking, investment banking, and asset management."],
+
+    ["BAC", "Bank of America", "Financials", "Banking", "NYSE",
+        "Bank of America provides banking, lending, investment, and wealth management services."],
+
+    ["GS", "Goldman Sachs", "Financials", "Investment Banking", "NYSE",
+        "Goldman Sachs provides investment banking, asset management, and financial services."],
+
+    ["V", "Visa Inc.", "Financials", "Payment Processing", "NYSE",
+        "Visa operates a global electronic payment processing network."],
+
+    ["MA", "Mastercard Inc.", "Financials", "Payment Processing", "NYSE",
+        "Mastercard provides global payment processing and financial technology services."],
+
+    ["WMT", "Walmart Inc.", "Consumer Staples", "Retail", "NASDAQ",
+        "Walmart operates retail stores, grocery businesses, and e-commerce services."],
+
+    ["COST", "Costco Wholesale", "Consumer Staples", "Wholesale Retail", "NASDAQ",
+        "Costco operates membership-based warehouse retail stores."],
+
+    ["TGT", "Target Corporation", "Consumer Staples", "Retail", "NYSE",
+        "Target operates retail stores and online shopping services."],
+
+    ["KO", "Coca-Cola Company", "Consumer Staples", "Beverages", "NYSE",
+        "Coca-Cola develops, markets, and distributes beverage products worldwide."],
+
+    ["PEP", "PepsiCo Inc.", "Consumer Staples", "Food and Beverages", "NASDAQ",
+        "PepsiCo produces and distributes beverages, snacks, and food products."],
+
+    ["MCD", "McDonald's Corporation", "Consumer Discretionary", "Restaurants", "NYSE",
+        "McDonald's operates and franchises quick-service restaurants worldwide."],
+
+    ["SBUX", "Starbucks Corporation", "Consumer Discretionary", "Restaurants", "NASDAQ",
+        "Starbucks operates coffee shops and sells coffee, beverages, and food products."],
+
+    ["NKE", "Nike Inc.", "Consumer Discretionary", "Apparel and Footwear", "NYSE",
+        "Nike designs and markets athletic footwear, apparel, and sports equipment."],
+
+    ["XOM", "Exxon Mobil Corporation", "Energy", "Oil and Gas", "NYSE",
+        "Exxon Mobil operates oil and natural gas exploration, production, refining, and chemical businesses."],
+
+    ["CVX", "Chevron Corporation", "Energy", "Oil and Gas", "NYSE",
+        "Chevron develops and produces oil, natural gas, and other energy products."],
+
+    ["LLY", "Eli Lilly and Company", "Healthcare", "Pharmaceuticals", "NYSE",
+        "Eli Lilly develops pharmaceutical products for a variety of medical conditions."],
+
+    ["JNJ", "Johnson & Johnson", "Healthcare", "Pharmaceuticals and Medical Devices", "NYSE",
+        "Johnson & Johnson develops pharmaceutical products and medical technologies."],
+
+    ["SPY", "SPDR S&P 500 ETF", "Diversified", "Large-Cap Equity ETF", "NYSE Arca",
+        "SPY seeks to track the performance of the S&P 500 Index."],
+
+    ["VOO", "Vanguard S&P 500 ETF", "Diversified", "Large-Cap Equity ETF", "NYSE Arca",
+        "VOO seeks to track the performance of the S&P 500 Index."],
+
+    ["QQQ", "Invesco QQQ Trust", "Diversified", "NASDAQ-100 ETF", "NASDAQ",
+        "QQQ seeks to track the performance of the Nasdaq-100 Index."],
+
+    ["VTI", "Vanguard Total Stock Market ETF", "Diversified", "Total Market ETF", "NYSE Arca",
+        "VTI provides broad exposure to the United States equity market."],
+
+    ["SCHD", "Schwab US Dividend Equity ETF", "Diversified", "Dividend Equity ETF", "NYSE Arca",
+        "SCHD provides exposure to a portfolio of dividend-paying United States companies."]
+].map(([ticker, name, sector, industry, exchange, description]) => ({
+    ticker,
+    name,
+    sector,
+    industry,
+    exchange,
+    description,
+    type: ["SPY", "VOO", "QQQ", "VTI", "SCHD"].includes(ticker)
+        ? "ETF"
+        : ["TSM", "ASML"].includes(ticker)
+            ? "International Equity"
+            : "Stock"
+}));
+
+// COMPANY INFORMATION
+
+function setCompanyText(id, value) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function displayCompanyInfo(ticker) {
+    const companyInfo = document.getElementById("companyInfo");
+    const companyEmpty = document.getElementById("companyEmpty");
+
+    if (!companyInfo || !companyEmpty) return;
+
+    const symbol = ticker.trim().toUpperCase();
+
+    const company = stockDirectory.find(
+        stock => stock.ticker === symbol
+    );
+
+    if (!company) {
+        companyInfo.hidden = true;
+        companyEmpty.hidden = false;
+
+        companyEmpty.textContent = symbol
+            ? "Company information is unavailable for " + symbol + "."
+            : "Select a stock from the search dropdown to view its company information.";
+
+        return;
+    }
+
+    setCompanyText("companyLogo", company.ticker);
+    setCompanyText("companyTicker", company.ticker);
+    setCompanyText("companyName", company.name);
+    setCompanyText("companySector", company.sector);
+    setCompanyText("companyIndustry", company.industry);
+    setCompanyText("companyExchange", company.exchange);
+    setCompanyText("companyType", company.type);
+    setCompanyText("companyAbout", company.description);
+
+    companyEmpty.hidden = true;
+    companyInfo.hidden = false;
+}
+
+// STOCK SEARCH
+
 function searchStocks(query) {
     const search = query.trim().toLowerCase();
 
-    if (!search) {
-        return [];
-    }
+    if (!search) return [];
 
     return stockDirectory
         .filter(stock =>
@@ -81,9 +239,14 @@ function searchStocks(query) {
         .sort((a, b) => {
             const rank = stock => {
                 const ticker = stock.ticker.toLowerCase();
+
                 if (ticker === search) return 0;
                 if (ticker.startsWith(search)) return 1;
-                if (stock.name.toLowerCase().startsWith(search)) return 2;
+
+                if (stock.name.toLowerCase().startsWith(search)) {
+                    return 2;
+                }
+
                 return 3;
             };
 
@@ -93,17 +256,16 @@ function searchStocks(query) {
         .slice(0, 8);
 }
 
-// Hide stock suggestions
 function hideSuggestions() {
     if (!stockSuggestions) return;
 
     stockSuggestions.hidden = true;
     tickerInput.setAttribute("aria-expanded", "false");
     tickerInput.removeAttribute("aria-activedescendant");
+
     activeSuggestion = -1;
 }
 
-// Select a stock from the dropdown
 function selectStock(stock) {
     tickerInput.value = stock.ticker;
 
@@ -111,12 +273,12 @@ function selectStock(stock) {
         selectedCompany.textContent = stock.name;
     }
 
+    displayCompanyInfo(stock.ticker);
     hideSuggestions();
 
     document.getElementById("shares").focus();
 }
 
-// Display matching stocks
 function displaySuggestions() {
     if (!stockSuggestions) return;
 
@@ -132,8 +294,23 @@ function displaySuggestions() {
     }
 
     if (!query) {
+        displayCompanyInfo("");
         hideSuggestions();
         return;
+    }
+
+    const exactMatch = stockDirectory.find(
+        stock => stock.ticker === query.toUpperCase()
+    );
+
+    if (exactMatch) {
+        displayCompanyInfo(exactMatch.ticker);
+
+        if (selectedCompany) {
+            selectedCompany.textContent = exactMatch.name;
+        }
+    } else {
+        displayCompanyInfo("");
     }
 
     matchingStocks = searchStocks(query);
@@ -146,6 +323,8 @@ function displaySuggestions() {
             "No matching stocks. You can enter a ticker manually.";
 
         stockSuggestions.appendChild(message);
+
+        displayCompanyInfo(query);
     }
 
     matchingStocks.forEach((stock, index) => {
@@ -160,10 +339,12 @@ function displaySuggestions() {
         suggestion.setAttribute("aria-selected", "false");
 
         const ticker = document.createElement("span");
+
         ticker.className = "suggestion-ticker";
         ticker.textContent = stock.ticker;
 
         const name = document.createElement("span");
+
         name.className = "suggestion-name";
         name.textContent = stock.name;
 
@@ -177,10 +358,10 @@ function displaySuggestions() {
     });
 
     stockSuggestions.hidden = false;
+
     tickerInput.setAttribute("aria-expanded", "true");
 }
 
-// Highlight a suggestion during keyboard navigation
 function highlightSuggestion() {
     const suggestions = stockSuggestions.querySelectorAll(
         ".stock-suggestion"
@@ -211,17 +392,11 @@ function highlightSuggestion() {
     });
 }
 
-// Initialize stock search events
 if (tickerInput && stockSuggestions) {
     tickerInput.addEventListener("input", displaySuggestions);
 
     tickerInput.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            hideSuggestions();
-            return;
-        }
-
-        if (event.key === "Tab") {
+        if (event.key === "Escape" || event.key === "Tab") {
             hideSuggestions();
             return;
         }
@@ -264,12 +439,12 @@ if (tickerInput && stockSuggestions) {
     });
 }
 
-// Save portfolio to local storage
+// PORTFOLIO STORAGE AND CALCULATIONS
+
 function saveStocks() {
     localStorage.setItem("stocks", JSON.stringify(stocks));
 }
 
-// Format currency
 function formatCurrency(amount) {
     return amount.toLocaleString("en-US", {
         style: "currency",
@@ -277,14 +452,12 @@ function formatCurrency(amount) {
     });
 }
 
-// Calculate percentage return
 function calculateReturn(profit, investment) {
     return investment > 0
         ? (profit / investment) * 100
         : null;
 }
 
-// Create a table cell
 function createCell(value, className = "") {
     const cell = document.createElement("td");
 
@@ -294,7 +467,8 @@ function createCell(value, className = "") {
     return cell;
 }
 
-// Calculate portfolio allocation by stock
+// PORTFOLIO ALLOCATION CHART
+
 function calculateAllocation() {
     const allocation = new Map();
 
@@ -315,14 +489,11 @@ function calculateAllocation() {
     }));
 }
 
-// Display portfolio allocation chart
 function updateAllocationChart() {
     const canvas = document.getElementById("allocationChart");
     const emptyMessage = document.getElementById("allocationEmpty");
 
-    if (!canvas || !emptyMessage) {
-        return;
-    }
+    if (!canvas || !emptyMessage) return;
 
     const allocation = calculateAllocation();
 
@@ -432,7 +603,8 @@ function updateAllocationChart() {
     });
 }
 
-// Display portfolio holdings
+// DISPLAY PORTFOLIO HOLDINGS
+
 function displayStocks() {
     stockList.innerHTML = "";
 
@@ -486,33 +658,60 @@ function displayStocks() {
 
         actionCell.className = "action-buttons";
 
-        // Update price button
+        // View company information
+        const infoButton = document.createElement("button");
+
+        infoButton.textContent = "Info";
+        infoButton.className = "edit-btn";
+        infoButton.type = "button";
+
+        infoButton.addEventListener("click", () => {
+            displayCompanyInfo(stock.ticker);
+
+            const section = document.querySelector(
+                ".company-section"
+            );
+
+            if (section && section.scrollIntoView) {
+                section.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        });
+
+        // Update price
         const updateButton = document.createElement("button");
 
         updateButton.textContent = "Update Price";
         updateButton.className = "edit-btn";
+        updateButton.type = "button";
 
         updateButton.addEventListener("click", () => {
             updateStockPrice(index);
         });
 
-        // Remove stock button
+        // Remove stock
         const removeButton = document.createElement("button");
 
         removeButton.textContent = "Remove";
         removeButton.className = "remove-btn";
+        removeButton.type = "button";
 
         removeButton.addEventListener("click", () => {
             removeStock(index);
         });
 
-        actionCell.append(updateButton, removeButton);
+        actionCell.append(
+            infoButton,
+            updateButton,
+            removeButton
+        );
 
         row.appendChild(actionCell);
         stockList.appendChild(row);
     });
 
-    // Calculate portfolio totals
     const totalProfit = totalValue - totalInvestment;
 
     const portfolioReturn = calculateReturn(
@@ -545,7 +744,6 @@ function displayStocks() {
     document.getElementById("holdings").textContent =
         stocks.length;
 
-    // Display empty portfolio message
     if (stocks.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
@@ -561,7 +759,8 @@ function displayStocks() {
     updateAllocationChart();
 }
 
-// Add a new stock
+// ADD STOCK
+
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -579,7 +778,6 @@ form.addEventListener("submit", function(event) {
         document.getElementById("currentPrice").value
     );
 
-    // Validate user input
     if (!ticker ||
         !Number.isFinite(shares) || shares <= 0 ||
         !Number.isFinite(purchasePrice) || purchasePrice < 0 ||
@@ -589,7 +787,6 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
-    // Require a ticker rather than a full company name
     if (/\s/.test(ticker)) {
         alert("Please select a company or enter its ticker symbol.");
         return;
@@ -604,6 +801,7 @@ form.addEventListener("submit", function(event) {
 
     saveStocks();
     displayStocks();
+    displayCompanyInfo(ticker);
 
     form.reset();
     hideSuggestions();
@@ -613,7 +811,8 @@ form.addEventListener("submit", function(event) {
     }
 });
 
-// Update an existing stock's current price
+// UPDATE STOCK PRICE
+
 function updateStockPrice(index) {
     const stock = stocks[index];
 
@@ -622,9 +821,7 @@ function updateStockPrice(index) {
         stock.currentPrice
     );
 
-    if (input === null) {
-        return;
-    }
+    if (input === null) return;
 
     const newPrice = Number(input);
 
@@ -642,7 +839,8 @@ function updateStockPrice(index) {
     displayStocks();
 }
 
-// Remove a stock from the portfolio
+// REMOVE STOCK
+
 function removeStock(index) {
     stocks.splice(index, 1);
 
@@ -650,5 +848,6 @@ function removeStock(index) {
     displayStocks();
 }
 
-// Load portfolio when the page opens
+// INITIALIZE APPLICATION
+
 displayStocks();

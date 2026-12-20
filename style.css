@@ -3,6 +3,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     font-family: Arial, sans-serif;
     background-color: #101827;
@@ -200,10 +204,6 @@ form > button {
     z-index: 100;
 }
 
-.stock-suggestions[hidden] {
-    display: none;
-}
-
 .stock-suggestion {
     display: flex;
     flex-direction: column;
@@ -270,6 +270,145 @@ form > button {
     line-height: 1.5;
     margin-top: 18px;
     margin-bottom: 0;
+}
+
+/* Company information panel */
+
+.company-section h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.company-description {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.company-empty {
+    background: #0f172a;
+    border: 1px dashed #475569;
+    border-radius: 10px;
+    padding: 30px 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.company-empty p {
+    margin: 0;
+}
+
+.company-info {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.company-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #334155;
+    margin-bottom: 22px;
+}
+
+.company-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+    padding: 8px;
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    border-radius: 14px;
+    color: #38bdf8;
+    font-size: 18px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.company-title {
+    min-width: 0;
+}
+
+.company-title h3 {
+    color: #38bdf8;
+    font-size: 28px;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.company-title p {
+    color: #cbd5e1;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.company-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.company-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.company-detail span {
+    color: #94a3b8;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.company-detail strong {
+    color: #f8fafc;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.company-about {
+    border-top: 1px solid #334155;
+    padding-top: 20px;
+}
+
+.company-about h3 {
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.company-about p {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.company-disclaimer {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+    border-top: 1px solid #334155;
+    padding-top: 15px;
+    margin: 22px 0 0;
 }
 
 /* Portfolio holdings table */
@@ -407,5 +546,40 @@ footer {
 
     form > button {
         width: 100%;
+    }
+
+    .company-info {
+        padding: 15px;
+    }
+
+    .company-header {
+        gap: 12px;
+    }
+
+    .company-logo {
+        width: 60px;
+        height: 60px;
+        font-size: 14px;
+    }
+
+    .company-title h3 {
+        font-size: 23px;
+    }
+
+    .company-title p {
+        font-size: 13px;
+    }
+
+    .company-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .company-detail {
+        padding: 14px;
+    }
+
+    .company-about p {
+        font-size: 13px;
     }
 }
