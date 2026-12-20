@@ -1,0 +1,181 @@
+
+/* @vitest-environment jsdom */
+
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const html = readFileSync(resolve("index.html"), "utf8");
+const script = readFileSync(resolve("script.js"), "utf8");
+
+function loadApp() {
+    document.open();
+    document.write(html);
+    document.close();
+
+    new Function(script)();
+}
+
+function addStock(ticker, shares, purchasePrice, currentPrice) {
+    document.getElementById("ticker").value = ticker;
+    document.getElementById("shares").value = shares;
+    document.getElementById("purchasePrice").value = purchasePrice;
+    document.getElementById("currentPrice").value = currentPrice;
+
+    document.getElementById("stockForm").dispatchEvent(
+        new Event("submit", {
+            bubbles: true,
+            cancelable: true
+        })
+    );
+}
+
+describe("Stock Portfolio Tracker", () => {
+
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        localStorage.clear();
+        vi.spyOn(window, "alert").mockImplementation(() => {});
+        loadApp();
+    });
+
+    it("displays an empty portfolio", () => {
+        expect(document.getElementById("stockList").textContent)
+            .toContain("No stocks added yet.");
+    });
+
+    it("adds a stock successfully", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        expect(document.getElementById("stockList").textContent)
+            .toContain("AAPL");
+    });
+
+    it("converts ticker symbols to uppercase", () => {
+        addStock("aapl", 10, 100, 120);
+
+        const stocks = JSON.parse(localStorage.getItem("stocks"));
+
+        expect(stocks[0].ticker).toBe("AAPL");
+    });
+
+    it("calculates total investment correctly", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        expect(document.getElementById("investment").textContent)
+            .toBe("1000.00");
+    });
+
+    it("calculates current portfolio value correctly", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        expect(document.getElementById("value").textContent)
+            .toBe("1200.00");
+    });
+
+    it("calculates profit correctly", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        expect(document.getElementById("profit").textContent)
+            .toBe("200.00");
+    });
+
+    it("calculates percentage return correctly", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        expect(document.getElementById("return").textContent)
+            .toBe("20.00%");
+    });
+
+    it("calculates negative returns correctly", () => {
+        addStock("NVDA", 10, 100, 80);
+
+        expect(document.getElementById("profit").textContent)
+            .toBe("-200.00");
+
+        expect(document.getElementById("return").textContent)
+            .toBe("-20.00%");
+    });
+
+    it("calculates totals for multiple stocks", () => {
+        addStock("AAPL", 10, 100, 120);
+        addStock("NVDA", 5, 200, 250);
+
+        expect(document.getElementById("investment").textContent)
+            .toBe("2000.00");
+
+        expect(document.getElementById("value").textContent)
+            .toBe("2450.00");
+    });
+
+    it("rejects negative shares", () => {
+        addStock("AAPL", -5, 100, 120);
+
+        expect(window.alert).toHaveBeenCalled();
+        expect(document.getElementById("holdings").textContent)
+            .toBe("0");
+    });
+
+    it("rejects negative stock prices", () => {
+        addStock("AAPL", 10, -100, 120);
+
+        expect(window.alert).toHaveBeenCalled();
+        expect(document.getElementById("holdings").textContent)
+            .toBe("0");
+    });
+
+    it("rejects empty ticker symbols", () => {
+        addStock("", 10, 100, 120);
+
+        expect(window.alert).toHaveBeenCalled();
+    });
+
+    it("updates a stock price", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        vi.spyOn(window, "prompt").mockReturnValue("150");
+
+        document.querySelector(".edit-btn").click();
+
+        expect(document.getElementById("value").textContent)
+            .toBe("1500.00");
+    });
+
+    it("removes a stock", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        document.querySelector(".remove-btn").click();
+
+        expect(document.getElementById("holdings").textContent)
+            .toBe("0");
+    });
+
+    it("saves stocks to LocalStorage", () => {
+        addStock("NVDA", 5, 100, 150);
+
+        const stocks = JSON.parse(localStorage.getItem("stocks"));
+
+        expect(stocks).toHaveLength(1);
+        expect(stocks[0].ticker).toBe("NVDA");
+        expect(stocks[0].shares).toBe(5);
+    });
+
+    it("restores saved stocks when the application reloads", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        loadApp();
+
+        expect(document.getElementById("stockList").textContent)
+            .toContain("AAPL");
+    });
+
+    it("handles zero investment without dividing by zero", () => {
+        addStock("AAPL", 10, 0, 120);
+
+        expect(document.getElementById("return").textContent)
+            .toBe("N/A");
+    });
+
+});
+
+
