@@ -43,6 +43,26 @@
             </div>
         </div>
 
+        <!-- Portfolio Allocation Chart -->
+        <section class="panel allocation-section">
+            <h2>Portfolio Allocation</h2>
+            <p class="chart-description">
+                View the distribution of your portfolio by market value.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="allocationChart"
+                    role="img"
+                    aria-label="Portfolio allocation by stock">
+                </canvas>
+            </div>
+
+            <p id="allocationEmpty">
+                Add stocks to view your portfolio allocation.
+            </p>
+        </section>
+
+        <!-- Add Stock Form -->
         <section class="panel">
             <h2>Add a Stock</h2>
 
@@ -66,6 +86,7 @@
             </form>
         </section>
 
+        <!-- Portfolio Holdings -->
         <section class="panel">
             <h2>My Holdings</h2>
 
@@ -94,6 +115,10 @@
         </footer>
     </div>
 
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Application JavaScript -->
     <script src="script.js"></script>
 </body>
 </html>
