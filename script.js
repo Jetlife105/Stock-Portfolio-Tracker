@@ -2,9 +2,267 @@
 let stocks = JSON.parse(localStorage.getItem("stocks") || "[]");
 
 let allocationChart = null;
+let activeSuggestion = -1;
+let matchingStocks = [];
 
 const form = document.getElementById("stockForm");
 const stockList = document.getElementById("stockList");
+const tickerInput = document.getElementById("ticker");
+const stockSuggestions = document.getElementById("stockSuggestions");
+const selectedCompany = document.getElementById("selectedCompany");
+
+// Built-in directory of 50 popular stocks and ETFs
+const stockDirectory = [
+    { ticker: "AAPL", name: "Apple Inc." },
+    { ticker: "MSFT", name: "Microsoft Corporation" },
+    { ticker: "NVDA", name: "NVIDIA Corporation" },
+    { ticker: "AMZN", name: "Amazon.com Inc." },
+    { ticker: "GOOGL", name: "Alphabet Inc." },
+    { ticker: "GOOG", name: "Alphabet Inc. Class C" },
+    { ticker: "META", name: "Meta Platforms Inc." },
+    { ticker: "TSLA", name: "Tesla Inc." },
+    { ticker: "AMD", name: "Advanced Micro Devices" },
+    { ticker: "INTC", name: "Intel Corporation" },
+    { ticker: "AVGO", name: "Broadcom Inc." },
+    { ticker: "MU", name: "Micron Technology" },
+    { ticker: "QCOM", name: "Qualcomm Inc." },
+    { ticker: "ARM", name: "Arm Holdings" },
+    { ticker: "TSM", name: "Taiwan Semiconductor" },
+    { ticker: "ASML", name: "ASML Holding" },
+    { ticker: "PLTR", name: "Palantir Technologies" },
+    { ticker: "ORCL", name: "Oracle Corporation" },
+    { ticker: "CRM", name: "Salesforce Inc." },
+    { ticker: "ADBE", name: "Adobe Inc." },
+    { ticker: "NFLX", name: "Netflix Inc." },
+    { ticker: "DIS", name: "Walt Disney Company" },
+    { ticker: "SPOT", name: "Spotify Technology" },
+    { ticker: "UBER", name: "Uber Technologies" },
+    { ticker: "SHOP", name: "Shopify Inc." },
+    { ticker: "COIN", name: "Coinbase Global" },
+    { ticker: "HOOD", name: "Robinhood Markets" },
+    { ticker: "SOFI", name: "SoFi Technologies" },
+    { ticker: "JPM", name: "JPMorgan Chase" },
+    { ticker: "BAC", name: "Bank of America" },
+    { ticker: "GS", name: "Goldman Sachs" },
+    { ticker: "V", name: "Visa Inc." },
+    { ticker: "MA", name: "Mastercard Inc." },
+    { ticker: "WMT", name: "Walmart Inc." },
+    { ticker: "COST", name: "Costco Wholesale" },
+    { ticker: "TGT", name: "Target Corporation" },
+    { ticker: "KO", name: "Coca-Cola Company" },
+    { ticker: "PEP", name: "PepsiCo Inc." },
+    { ticker: "MCD", name: "McDonald's Corporation" },
+    { ticker: "SBUX", name: "Starbucks Corporation" },
+    { ticker: "NKE", name: "Nike Inc." },
+    { ticker: "XOM", name: "Exxon Mobil Corporation" },
+    { ticker: "CVX", name: "Chevron Corporation" },
+    { ticker: "LLY", name: "Eli Lilly and Company" },
+    { ticker: "JNJ", name: "Johnson & Johnson" },
+    { ticker: "SPY", name: "SPDR S&P 500 ETF" },
+    { ticker: "VOO", name: "Vanguard S&P 500 ETF" },
+    { ticker: "QQQ", name: "Invesco QQQ Trust" },
+    { ticker: "VTI", name: "Vanguard Total Stock Market ETF" },
+    { ticker: "SCHD", name: "Schwab US Dividend Equity ETF" }
+];
+
+// Search by ticker or company name
+function searchStocks(query) {
+    const search = query.trim().toLowerCase();
+
+    if (!search) {
+        return [];
+    }
+
+    return stockDirectory
+        .filter(stock =>
+            stock.ticker.toLowerCase().includes(search) ||
+            stock.name.toLowerCase().includes(search)
+        )
+        .sort((a, b) => {
+            const rank = stock => {
+                const ticker = stock.ticker.toLowerCase();
+                if (ticker === search) return 0;
+                if (ticker.startsWith(search)) return 1;
+                if (stock.name.toLowerCase().startsWith(search)) return 2;
+                return 3;
+            };
+
+            return rank(a) - rank(b) ||
+                a.ticker.localeCompare(b.ticker);
+        })
+        .slice(0, 8);
+}
+
+// Hide stock suggestions
+function hideSuggestions() {
+    if (!stockSuggestions) return;
+
+    stockSuggestions.hidden = true;
+    tickerInput.setAttribute("aria-expanded", "false");
+    tickerInput.removeAttribute("aria-activedescendant");
+    activeSuggestion = -1;
+}
+
+// Select a stock from the dropdown
+function selectStock(stock) {
+    tickerInput.value = stock.ticker;
+
+    if (selectedCompany) {
+        selectedCompany.textContent = stock.name;
+    }
+
+    hideSuggestions();
+
+    document.getElementById("shares").focus();
+}
+
+// Display matching stocks
+function displaySuggestions() {
+    if (!stockSuggestions) return;
+
+    const query = tickerInput.value.trim();
+
+    stockSuggestions.innerHTML = "";
+    activeSuggestion = -1;
+
+    tickerInput.removeAttribute("aria-activedescendant");
+
+    if (selectedCompany) {
+        selectedCompany.textContent = "";
+    }
+
+    if (!query) {
+        hideSuggestions();
+        return;
+    }
+
+    matchingStocks = searchStocks(query);
+
+    if (matchingStocks.length === 0) {
+        const message = document.createElement("div");
+
+        message.className = "no-suggestions";
+        message.textContent =
+            "No matching stocks. You can enter a ticker manually.";
+
+        stockSuggestions.appendChild(message);
+    }
+
+    matchingStocks.forEach((stock, index) => {
+        const suggestion = document.createElement("button");
+
+        suggestion.type = "button";
+        suggestion.className = "stock-suggestion";
+        suggestion.id = "stock-option-" + index;
+        suggestion.tabIndex = -1;
+
+        suggestion.setAttribute("role", "option");
+        suggestion.setAttribute("aria-selected", "false");
+
+        const ticker = document.createElement("span");
+        ticker.className = "suggestion-ticker";
+        ticker.textContent = stock.ticker;
+
+        const name = document.createElement("span");
+        name.className = "suggestion-name";
+        name.textContent = stock.name;
+
+        suggestion.append(ticker, name);
+
+        suggestion.addEventListener("click", () => {
+            selectStock(stock);
+        });
+
+        stockSuggestions.appendChild(suggestion);
+    });
+
+    stockSuggestions.hidden = false;
+    tickerInput.setAttribute("aria-expanded", "true");
+}
+
+// Highlight a suggestion during keyboard navigation
+function highlightSuggestion() {
+    const suggestions = stockSuggestions.querySelectorAll(
+        ".stock-suggestion"
+    );
+
+    suggestions.forEach((suggestion, index) => {
+        const isActive = index === activeSuggestion;
+
+        suggestion.classList.toggle("active", isActive);
+
+        suggestion.setAttribute(
+            "aria-selected",
+            String(isActive)
+        );
+
+        if (isActive) {
+            tickerInput.setAttribute(
+                "aria-activedescendant",
+                suggestion.id
+            );
+
+            if (suggestion.scrollIntoView) {
+                suggestion.scrollIntoView({
+                    block: "nearest"
+                });
+            }
+        }
+    });
+}
+
+// Initialize stock search events
+if (tickerInput && stockSuggestions) {
+    tickerInput.addEventListener("input", displaySuggestions);
+
+    tickerInput.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            hideSuggestions();
+            return;
+        }
+
+        if (event.key === "Tab") {
+            hideSuggestions();
+            return;
+        }
+
+        if (stockSuggestions.hidden ||
+            matchingStocks.length === 0) {
+            return;
+        }
+
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+
+            activeSuggestion =
+                (activeSuggestion + 1) % matchingStocks.length;
+
+            highlightSuggestion();
+        }
+
+        if (event.key === "ArrowUp") {
+            event.preventDefault();
+
+            activeSuggestion = activeSuggestion <= 0
+                ? matchingStocks.length - 1
+                : activeSuggestion - 1;
+
+            highlightSuggestion();
+        }
+
+        if (event.key === "Enter" && activeSuggestion >= 0) {
+            event.preventDefault();
+
+            selectStock(matchingStocks[activeSuggestion]);
+        }
+    });
+
+    document.addEventListener("click", event => {
+        if (!event.target.closest(".stock-search-container")) {
+            hideSuggestions();
+        }
+    });
+}
 
 // Save portfolio to local storage
 function saveStocks() {
@@ -29,8 +287,10 @@ function calculateReturn(profit, investment) {
 // Create a table cell
 function createCell(value, className = "") {
     const cell = document.createElement("td");
+
     cell.textContent = value;
     cell.className = className;
+
     return cell;
 }
 
@@ -73,28 +333,28 @@ function updateAllocationChart() {
         (sum, value) => sum + value, 0
     );
 
-    // Remove previous chart before updating
     if (allocationChart) {
         allocationChart.destroy();
         allocationChart = null;
     }
 
-    // Handle an empty portfolio
     if (totalValue <= 0) {
         canvas.style.display = "none";
         emptyMessage.style.display = "block";
+
         emptyMessage.textContent =
             "Add stocks with a positive market value to view your portfolio allocation.";
+
         return;
     }
 
-    // Handle unavailable Chart.js library
-    // Also prevents errors during automated testing
     if (typeof Chart === "undefined") {
         canvas.style.display = "none";
         emptyMessage.style.display = "block";
+
         emptyMessage.textContent =
             "Portfolio chart is currently unavailable.";
+
         return;
     }
 
@@ -119,11 +379,14 @@ function updateAllocationChart() {
 
         data: {
             labels: labels,
+
             datasets: [{
                 data: values,
+
                 backgroundColor: labels.map(
                     (_, index) => colors[index % colors.length]
                 ),
+
                 borderColor: "#1e293b",
                 borderWidth: 3,
                 hoverOffset: 8
@@ -142,6 +405,7 @@ function updateAllocationChart() {
                     labels: {
                         color: "#f8fafc",
                         padding: 20,
+
                         font: {
                             size: 13
                         }
@@ -179,13 +443,18 @@ function displayStocks() {
         const investment = stock.shares * stock.purchasePrice;
         const value = stock.shares * stock.currentPrice;
         const profit = value - investment;
-        const stockReturn = calculateReturn(profit, investment);
+
+        const stockReturn = calculateReturn(
+            profit, investment
+        );
 
         totalInvestment += investment;
         totalValue += value;
 
         const row = document.createElement("tr");
-        const profitClass = profit >= 0 ? "positive" : "negative";
+
+        const profitClass =
+            profit >= 0 ? "positive" : "negative";
 
         row.appendChild(createCell(stock.ticker));
         row.appendChild(createCell(stock.shares));
@@ -214,10 +483,12 @@ function displayStocks() {
         ));
 
         const actionCell = document.createElement("td");
+
         actionCell.className = "action-buttons";
 
         // Update price button
         const updateButton = document.createElement("button");
+
         updateButton.textContent = "Update Price";
         updateButton.className = "edit-btn";
 
@@ -227,6 +498,7 @@ function displayStocks() {
 
         // Remove stock button
         const removeButton = document.createElement("button");
+
         removeButton.textContent = "Remove";
         removeButton.className = "remove-btn";
 
@@ -235,6 +507,7 @@ function displayStocks() {
         });
 
         actionCell.append(updateButton, removeButton);
+
         row.appendChild(actionCell);
         stockList.appendChild(row);
     });
@@ -285,7 +558,6 @@ function displayStocks() {
         stockList.appendChild(row);
     }
 
-    // Refresh portfolio allocation chart
     updateAllocationChart();
 }
 
@@ -293,8 +565,7 @@ function displayStocks() {
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const ticker = document.getElementById("ticker")
-        .value.trim().toUpperCase();
+    const ticker = tickerInput.value.trim().toUpperCase();
 
     const shares = Number(
         document.getElementById("shares").value
@@ -318,6 +589,12 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    // Require a ticker rather than a full company name
+    if (/\s/.test(ticker)) {
+        alert("Please select a company or enter its ticker symbol.");
+        return;
+    }
+
     stocks.push({
         ticker,
         shares,
@@ -327,7 +604,13 @@ form.addEventListener("submit", function(event) {
 
     saveStocks();
     displayStocks();
+
     form.reset();
+    hideSuggestions();
+
+    if (selectedCompany) {
+        selectedCompany.textContent = "";
+    }
 });
 
 // Update an existing stock's current price
@@ -339,14 +622,12 @@ function updateStockPrice(index) {
         stock.currentPrice
     );
 
-    // Handle cancellation
     if (input === null) {
         return;
     }
 
     const newPrice = Number(input);
 
-    // Validate the updated price
     if (input.trim() === "" ||
         !Number.isFinite(newPrice) ||
         newPrice < 0) {
@@ -364,6 +645,7 @@ function updateStockPrice(index) {
 // Remove a stock from the portfolio
 function removeStock(index) {
     stocks.splice(index, 1);
+
     saveStocks();
     displayStocks();
 }

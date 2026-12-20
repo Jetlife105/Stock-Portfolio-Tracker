@@ -46,6 +46,7 @@
         <!-- Portfolio Allocation Chart -->
         <section class="panel allocation-section">
             <h2>Portfolio Allocation</h2>
+
             <p class="chart-description">
                 View the distribution of your portfolio by market value.
             </p>
@@ -66,24 +67,70 @@
         <section class="panel">
             <h2>Add a Stock</h2>
 
+            <p class="search-description">
+                Search by stock symbol or company name,
+                or manually enter a ticker.
+            </p>
+
             <form id="stockForm">
-                <input type="text" id="ticker"
-                    placeholder="Stock Symbol (NVDA)" required>
 
-                <input type="number" id="shares"
+                <!-- Stock Search and Autocomplete -->
+                <div class="stock-search-container">
+
+                    <input type="text"
+                        id="ticker"
+                        placeholder="Search stocks (NVDA, Apple...)"
+                        autocomplete="off"
+                        spellcheck="false"
+                        role="combobox"
+                        aria-label="Search stocks"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="stockSuggestions"
+                        required>
+
+                    <div id="stockSuggestions"
+                        class="stock-suggestions"
+                        role="listbox"
+                        aria-label="Matching stocks"
+                        hidden>
+                    </div>
+
+                    <p id="selectedCompany"
+                        class="selected-company"
+                        aria-live="polite">
+                    </p>
+
+                </div>
+
+                <input type="number"
+                    id="shares"
                     placeholder="Number of Shares"
-                    min="0.000001" step="any" required>
+                    min="0.000001"
+                    step="any"
+                    required>
 
-                <input type="number" id="purchasePrice"
+                <input type="number"
+                    id="purchasePrice"
                     placeholder="Purchase Price"
-                    min="0" step="any" required>
+                    min="0"
+                    step="any"
+                    required>
 
-                <input type="number" id="currentPrice"
+                <input type="number"
+                    id="currentPrice"
                     placeholder="Current Price"
-                    min="0" step="any" required>
+                    min="0"
+                    step="any"
+                    required>
 
                 <button type="submit">Add Stock</button>
             </form>
+
+            <p class="search-note">
+                Search includes selected popular stocks and ETFs.
+                Other ticker symbols can be entered manually.
+            </p>
         </section>
 
         <!-- Portfolio Holdings -->
@@ -104,14 +151,23 @@
                             <th>Action</th>
                         </tr>
                     </thead>
+
                     <tbody id="stockList"></tbody>
                 </table>
             </div>
         </section>
 
+        <!-- Footer -->
         <footer>
-            <p>Stock Portfolio Tracker | Investment Management Dashboard</p>
-            <p>Stock prices are manually entered.</p>
+            <p>
+                Stock Portfolio Tracker |
+                Investment Management Dashboard
+            </p>
+
+            <p>
+                Stock prices are manually entered.
+                Stock search uses a built-in directory.
+            </p>
         </footer>
     </div>
 
