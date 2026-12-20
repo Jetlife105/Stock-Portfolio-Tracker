@@ -20,9 +20,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Validate JavaScript syntax
         run: node --check script.js
+
+      - name: Run automated tests
+        run: npm test
 
       - name: Verify required files
         run: |
@@ -44,16 +51,26 @@ jobs:
 
       - name: Test application availability
         run: |
-          curl --retry 10 --retry-connrefused \
-            --retry-delay 2 --fail \
-            http://localhost:8080
+          curl --retry 15 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            --max-time 5 \
+            --fail \
+            http://127.0.0.1:8080
 
       - name: Verify application content
         run: |
-          curl -fsS http://localhost:8080 | grep "Stock Portfolio Tracker"
-          curl -fsS http://localhost:8080/script.js > /dev/null
-          curl -fsS http://localhost:8080/style.css > /dev/null
+          curl -fsS http://127.0.0.1:8080 | grep "Stock Portfolio Tracker"
+          curl -fsS http://127.0.0.1:8080/script.js > /dev/null
+          curl -fsS http://127.0.0.1:8080/style.css > /dev/null
+
+      - name: Display Docker logs
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs portfolio-test || true
 
       - name: Stop Docker container
         if: always()
         run: docker rm -f portfolio-test || true
+

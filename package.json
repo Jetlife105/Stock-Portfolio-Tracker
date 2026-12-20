@@ -1,0 +1,26 @@
+{
+  "name": "stock-portfolio-tracker",
+  "version": "1.0.0",
+  "description": "The Stock Portfolio Tracker is a web application that allows users to manage their stock investments, monitor portfolio performance, and calculate profits and losses.",
+  "main": "script.js",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jetlife105/Stock-Portfolio-Tracker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Jetlife105/Stock-Portfolio-Tracker/issues"
+  },
+  "homepage": "https://github.com/Jetlife105/Stock-Portfolio-Tracker#readme",
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
+  }
+}
