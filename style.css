@@ -81,12 +81,55 @@ h2 {
     margin-bottom: 25px;
 }
 
+/* Portfolio allocation chart */
+
+.allocation-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.allocation-section h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.chart-description {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    height: 350px;
+    margin: 0 auto;
+}
+
+#allocationChart {
+    display: none;
+}
+
+#allocationEmpty {
+    color: #94a3b8;
+    text-align: center;
+    font-size: 14px;
+    padding: 20px;
+    margin: 0;
+}
+
+.allocation-section:has(#allocationChart[style*="display: none"]) .chart-container {
+    height: 0;
+}
+
 /* Stock entry form */
 
 form {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
+    align-items: start;
 }
 
 input {
@@ -121,6 +164,112 @@ button {
 
 button:hover {
     background: #0ea5e9;
+}
+
+form > button {
+    min-height: 44px;
+}
+
+/* Stock ticker search */
+
+.search-description {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.stock-search-container {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.stock-suggestions {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    width: 100%;
+    min-width: 240px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    z-index: 100;
+}
+
+.stock-suggestions[hidden] {
+    display: none;
+}
+
+.stock-suggestion {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    padding: 12px 15px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #334155;
+    border-radius: 0;
+    text-align: left;
+    cursor: pointer;
+    color: #f8fafc;
+}
+
+.stock-suggestion:last-child {
+    border-bottom: none;
+}
+
+.stock-suggestion:hover,
+.stock-suggestion:focus,
+.stock-suggestion.active,
+.stock-suggestion[aria-selected="true"] {
+    background: #263449;
+    outline: none;
+}
+
+.suggestion-ticker {
+    color: #38bdf8;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.suggestion-name {
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.no-suggestions {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 15px;
+    line-height: 1.5;
+}
+
+.selected-company {
+    color: #22c55e;
+    font-size: 12px;
+    margin: 8px 0 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.selected-company:empty {
+    display: none;
+}
+
+.search-note {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 18px;
+    margin-bottom: 0;
 }
 
 /* Portfolio holdings table */
@@ -179,6 +328,24 @@ tbody tr:hover {
     padding: 30px;
 }
 
+/* Stock management buttons */
+
+.action-buttons {
+    white-space: nowrap;
+}
+
+.edit-btn {
+    background: #38bdf8;
+    color: #101827;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+.edit-btn:hover {
+    background: #0ea5e9;
+}
+
 /* Footer */
 
 footer {
@@ -214,22 +381,31 @@ footer {
     .summary-card p {
         font-size: 24px;
     }
-}
 
-/* Stock management buttons */
+    .chart-container {
+        height: 280px;
+        max-width: 100%;
+    }
 
-.action-buttons {
-    white-space: nowrap;
-}
+    .chart-description {
+        font-size: 13px;
+    }
 
-.edit-btn {
-    background: #38bdf8;
-    color: #101827;
-    padding: 8px 12px;
-    font-size: 12px;
-    margin-right: 8px;
-}
+    .stock-suggestions {
+        min-width: 0;
+        width: 100%;
+        max-height: 240px;
+    }
 
-.edit-btn:hover {
-    background: #0ea5e9;
+    .stock-suggestion {
+        padding: 14px;
+    }
+
+    .search-description {
+        font-size: 13px;
+    }
+
+    form > button {
+        width: 100%;
+    }
 }
