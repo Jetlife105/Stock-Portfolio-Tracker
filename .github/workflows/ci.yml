@@ -74,3 +74,50 @@ jobs:
         if: always()
         run: docker rm -f portfolio-test || true
 
+
+  deploy:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/791118775934/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-actions@stock-portfolio-tracker-517821.iam.gserviceaccount.com
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker authentication
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE="us-central1-docker.pkg.dev/stock-portfolio-tracker-517821/cloud-run-source-deploy/stock-portfolio-tracker:${{ github.sha }}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Deploy to Google Cloud Run
+        run: |
+          gcloud run deploy stock-portfolio-tracker \
+            --image="us-central1-docker.pkg.dev/stock-portfolio-tracker-517821/cloud-run-source-deploy/stock-portfolio-tracker:${{ github.sha }}" \
+            --project=stock-portfolio-tracker-517821 \
+            --region=us-central1 \
+            --port=80 \
+            --quiet
+
+      - name: Verify deployed application
+        run: |
+          curl --retry 10 --retry-all-errors \
+            --retry-delay 3 --fail \
+            https://stock-portfolio-tracker-791118775934.us-central1.run.app
+
