@@ -30,6 +30,12 @@ function addStock(ticker, shares, purchasePrice, currentPrice) {
     );
 }
 
+function findHoldingButton(label) {
+    return Array.from(
+        document.querySelectorAll("#stockList button")
+    ).find(button => button.textContent.trim() === label);
+}
+
 describe("Stock Portfolio Tracker", () => {
 
     beforeEach(() => {
@@ -112,6 +118,7 @@ describe("Stock Portfolio Tracker", () => {
         addStock("AAPL", -5, 100, 120);
 
         expect(window.alert).toHaveBeenCalled();
+
         expect(document.getElementById("holdings").textContent)
             .toBe("0");
     });
@@ -120,6 +127,7 @@ describe("Stock Portfolio Tracker", () => {
         addStock("AAPL", 10, -100, 120);
 
         expect(window.alert).toHaveBeenCalled();
+
         expect(document.getElementById("holdings").textContent)
             .toBe("0");
     });
@@ -133,18 +141,33 @@ describe("Stock Portfolio Tracker", () => {
     it("updates a stock price", () => {
         addStock("AAPL", 10, 100, 120);
 
-        vi.spyOn(window, "prompt").mockReturnValue("150");
+        const promptMock = vi.spyOn(window, "prompt")
+            .mockReturnValue("150");
 
-        document.querySelector(".edit-btn").click();
+        const updateButton = findHoldingButton("Update Price");
+
+        expect(updateButton).toBeDefined();
+
+        updateButton.click();
+
+        expect(promptMock).toHaveBeenCalled();
 
         expect(document.getElementById("value").textContent)
             .toBe("1500.00");
+
+        const stocks = JSON.parse(localStorage.getItem("stocks"));
+
+        expect(stocks[0].currentPrice).toBe(150);
     });
 
     it("removes a stock", () => {
         addStock("AAPL", 10, 100, 120);
 
-        document.querySelector(".remove-btn").click();
+        const removeButton = findHoldingButton("Remove");
+
+        expect(removeButton).toBeDefined();
+
+        removeButton.click();
 
         expect(document.getElementById("holdings").textContent)
             .toBe("0");
@@ -176,6 +199,104 @@ describe("Stock Portfolio Tracker", () => {
             .toBe("N/A");
     });
 
+    // STOCK SEARCH TESTS
+
+    it("searches stocks by ticker symbol", () => {
+        const tickerInput = document.getElementById("ticker");
+
+        tickerInput.value = "NVDA";
+
+        tickerInput.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        expect(document.getElementById("stockSuggestions").textContent)
+            .toContain("NVIDIA Corporation");
+    });
+
+    it("searches stocks by company name", () => {
+        const tickerInput = document.getElementById("ticker");
+
+        tickerInput.value = "Apple";
+
+        tickerInput.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        expect(document.getElementById("stockSuggestions").textContent)
+            .toContain("AAPL");
+    });
+
+    it("selects a stock from autocomplete suggestions", () => {
+        const tickerInput = document.getElementById("ticker");
+
+        tickerInput.value = "Apple";
+
+        tickerInput.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        document.querySelector(".stock-suggestion").click();
+
+        expect(tickerInput.value).toBe("AAPL");
+
+        expect(document.getElementById("stockSuggestions").hidden)
+            .toBe(true);
+    });
+
+    // COMPANY INFORMATION TESTS
+
+    it("displays company information for a supported stock", () => {
+        addStock("NVDA", 10, 100, 120);
+
+        expect(document.getElementById("companyInfo").hidden)
+            .toBe(false);
+
+        expect(document.getElementById("companyName").textContent)
+            .toBe("NVIDIA Corporation");
+
+        expect(document.getElementById("companySector").textContent)
+            .toBe("Technology");
+
+        expect(document.getElementById("companyIndustry").textContent)
+            .toBe("Semiconductors");
+    });
+
+    it("displays company information using the Info button", () => {
+        addStock("AAPL", 10, 100, 120);
+        addStock("NVDA", 5, 100, 150);
+
+        const infoButton = findHoldingButton("Info");
+
+        expect(infoButton).toBeDefined();
+
+        infoButton.click();
+
+        expect(document.getElementById("companyTicker").textContent)
+            .toBe("AAPL");
+
+        expect(document.getElementById("companyName").textContent)
+            .toBe("Apple Inc.");
+    });
+
+    it("identifies ETFs correctly", () => {
+        addStock("VOO", 5, 400, 450);
+
+        expect(document.getElementById("companyType").textContent)
+            .toBe("ETF");
+    });
+
+    it("handles unsupported company information", () => {
+        addStock("XYZ", 10, 100, 120);
+
+        expect(document.getElementById("companyInfo").hidden)
+            .toBe(true);
+
+        expect(document.getElementById("companyEmpty").hidden)
+            .toBe(false);
+
+        expect(document.getElementById("companyEmpty").textContent)
+            .toContain("Company information is unavailable for XYZ.");
+    });
+
 });
-
-
