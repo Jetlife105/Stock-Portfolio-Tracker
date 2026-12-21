@@ -4,350 +4,608 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your stock portfolio, investment returns, allocation, and historical performance.">
+
     <title>Stock Portfolio Tracker</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
     <div class="container">
 
-        <header>
-            <h1>Stock Portfolio Tracker</h1>
-            <p>Monitor your investments and portfolio performance.</p>
+        <!-- Dashboard Header -->
+
+        <header class="dashboard-header">
+
+            <div class="brand">
+
+                <div class="brand-icon" aria-hidden="true">
+                    SPT
+                </div>
+
+                <div>
+                    <span class="brand-label">
+                        INVESTMENT MANAGEMENT
+                    </span>
+
+                    <h1>Stock Portfolio Tracker</h1>
+
+                    <p>
+                        Monitor your investments and portfolio performance.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="dashboard-status">
+                <span class="status-dot"></span>
+                Personal Portfolio
+            </div>
+
         </header>
 
-        <!-- Portfolio Overview -->
+        <!-- Dashboard Navigation -->
 
-        <h2>Portfolio Overview</h2>
+        <nav class="dashboard-nav" aria-label="Dashboard navigation">
 
-        <div class="summary">
-            <div class="summary-card">
-                <h3>Total Investment</h3>
-                <p>$<span id="investment">0.00</span></p>
-            </div>
+            <a href="#overview">Overview</a>
 
-            <div class="summary-card">
-                <h3>Current Value</h3>
-                <p>$<span id="value">0.00</span></p>
-            </div>
+            <a href="#performance">Performance</a>
 
-            <div class="summary-card">
-                <h3>Total Profit/Loss</h3>
-                <p>$<span id="profit">0.00</span></p>
-            </div>
+            <a href="#allocation">Allocation</a>
 
-            <div class="summary-card">
-                <h3>Portfolio Return</h3>
-                <p><span id="return">0.00%</span></p>
-            </div>
+            <a href="#add-stock">Add Stock</a>
 
-            <div class="summary-card">
-                <h3>Total Holdings</h3>
-                <p id="holdings">0</p>
-            </div>
-        </div>
+            <a href="#company">Company Information</a>
 
-        <!-- Historical Portfolio Performance -->
+            <a href="#holdings-section">Holdings</a>
 
-        <section class="panel performance-section">
+        </nav>
 
-            <div class="performance-header">
-                <div>
-                    <h2>Historical Portfolio Performance</h2>
+        <main>
 
-                    <p class="chart-description">
-                        Track changes in your portfolio value over time.
-                    </p>
-                </div>
+            <!-- Portfolio Overview -->
 
-                <button type="button"
-                    id="clearHistory"
-                    class="clear-history-btn">
-                    Clear History
-                </button>
-            </div>
+            <section id="overview" class="overview-section">
 
-            <div class="performance-summary">
+                <div class="section-heading">
 
-                <div class="performance-card">
-                    <span>Starting Value</span>
-                    <strong id="historyStart">$0.00</strong>
-                </div>
+                    <div>
+                        <h2>Portfolio Overview</h2>
 
-                <div class="performance-card">
-                    <span>Latest Value</span>
-                    <strong id="historyCurrent">$0.00</strong>
-                </div>
-
-                <div class="performance-card">
-                    <span>Total Value Change</span>
-                    <strong id="historyChange">$0.00</strong>
-                </div>
-
-                <div class="performance-card">
-                    <span>Percentage Change</span>
-                    <strong id="historyReturn">N/A</strong>
-                </div>
-
-                <div class="performance-card">
-                    <span>Recorded Snapshots</span>
-                    <strong id="historyCount">0</strong>
-                </div>
-
-            </div>
-
-            <div id="performanceChartContainer"
-                class="performance-chart-container"
-                hidden>
-
-                <canvas id="performanceChart"
-                    role="img"
-                    aria-label="Historical portfolio value line chart">
-                </canvas>
-
-            </div>
-
-            <p id="performanceEmpty"
-                class="performance-empty">
-
-                Add stocks and update their prices to begin
-                tracking your portfolio performance.
-
-            </p>
-
-            <p class="performance-note">
-                Historical values are recorded locally when holdings
-                or prices change. Changes may reflect purchases,
-                removals, and price updates rather than investment
-                returns alone. Live historical market data is not used.
-            </p>
-
-        </section>
-
-        <!-- Portfolio Allocation Chart -->
-
-        <section class="panel allocation-section">
-
-            <h2>Portfolio Allocation</h2>
-
-            <p class="chart-description">
-                View the distribution of your portfolio by market value.
-            </p>
-
-            <div class="chart-container">
-                <canvas id="allocationChart"
-                    role="img"
-                    aria-label="Portfolio allocation by stock">
-                </canvas>
-            </div>
-
-            <p id="allocationEmpty">
-                Add stocks to view your portfolio allocation.
-            </p>
-
-        </section>
-
-        <!-- Add Stock Form -->
-
-        <section class="panel">
-
-            <h2>Add a Stock</h2>
-
-            <p class="search-description">
-                Search by stock symbol or company name,
-                or manually enter a ticker.
-            </p>
-
-            <form id="stockForm">
-
-                <div class="stock-search-container">
-
-                    <input type="text"
-                        id="ticker"
-                        placeholder="Search stocks (NVDA, Apple...)"
-                        autocomplete="off"
-                        spellcheck="false"
-                        role="combobox"
-                        aria-label="Search stocks"
-                        aria-autocomplete="list"
-                        aria-expanded="false"
-                        aria-controls="stockSuggestions"
-                        required>
-
-                    <div id="stockSuggestions"
-                        class="stock-suggestions"
-                        role="listbox"
-                        aria-label="Matching stocks"
-                        hidden>
+                        <p>
+                            A summary of your investments and current returns.
+                        </p>
                     </div>
 
-                    <p id="selectedCompany"
-                        class="selected-company"
-                        aria-live="polite">
-                    </p>
+                    <a href="#add-stock" class="primary-link">
+                        + Add Stock
+                    </a>
 
                 </div>
 
-                <input type="number"
-                    id="shares"
-                    placeholder="Number of Shares"
-                    min="0.000001"
-                    step="any"
-                    required>
+                <div class="summary">
 
-                <input type="number"
-                    id="purchasePrice"
-                    placeholder="Purchase Price"
-                    min="0"
-                    step="any"
-                    required>
+                    <div class="summary-card">
 
-                <input type="number"
-                    id="currentPrice"
-                    placeholder="Current Price"
-                    min="0"
-                    step="any"
-                    required>
+                        <span class="card-label">COST BASIS</span>
 
-                <button type="submit">
-                    Add Stock
-                </button>
+                        <h3>Total Investment</h3>
 
-            </form>
+                        <p>$<span id="investment">0.00</span></p>
 
-            <p class="search-note">
-                Search includes selected popular stocks and ETFs.
-                Other ticker symbols can be entered manually.
-            </p>
-
-        </section>
-
-        <!-- Company Information -->
-
-        <section class="panel company-section">
-
-            <h2>Company Information</h2>
-
-            <p class="company-description">
-                Explore company profiles, sectors, industries,
-                and stock exchange information.
-            </p>
-
-            <div id="companyEmpty" class="company-empty">
-                <p>
-                    Select a stock from the search dropdown
-                    to view its company information.
-                </p>
-            </div>
-
-            <div id="companyInfo"
-                class="company-info"
-                aria-live="polite"
-                hidden>
-
-                <div class="company-header">
-
-                    <div id="companyLogo"
-                        class="company-logo"
-                        aria-hidden="true">
-                        --
                     </div>
 
-                    <div class="company-title">
-                        <h3 id="companyTicker">--</h3>
-                        <p id="companyName">--</p>
+                    <div class="summary-card">
+
+                        <span class="card-label">MARKET VALUE</span>
+
+                        <h3>Current Value</h3>
+
+                        <p>$<span id="value">0.00</span></p>
+
+                    </div>
+
+                    <div class="summary-card">
+
+                        <span class="card-label">NET CHANGE</span>
+
+                        <h3>Total Profit/Loss</h3>
+
+                        <p>$<span id="profit">0.00</span></p>
+
+                    </div>
+
+                    <div class="summary-card">
+
+                        <span class="card-label">PERFORMANCE</span>
+
+                        <h3>Portfolio Return</h3>
+
+                        <p>
+                            <span id="return">0.00%</span>
+                        </p>
+
+                    </div>
+
+                    <div class="summary-card">
+
+                        <span class="card-label">POSITIONS</span>
+
+                        <h3>Total Holdings</h3>
+
+                        <p id="holdings">0</p>
+
                     </div>
 
                 </div>
 
-                <div class="company-details">
+            </section>
 
-                    <div class="company-detail">
-                        <span>Sector</span>
-                        <strong id="companySector">--</strong>
+            <!-- Historical Performance -->
+
+            <section id="performance"
+                class="panel performance-section">
+
+                <div class="performance-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            PERFORMANCE ANALYTICS
+                        </span>
+
+                        <h2>Historical Portfolio Performance</h2>
+
+                        <p class="chart-description">
+                            Track changes in your portfolio value over time.
+                        </p>
+
                     </div>
 
-                    <div class="company-detail">
-                        <span>Industry</span>
-                        <strong id="companyIndustry">--</strong>
+                    <button type="button"
+                        id="clearHistory"
+                        class="clear-history-btn">
+
+                        Clear History
+
+                    </button>
+
+                </div>
+
+                <div class="performance-summary">
+
+                    <div class="performance-card">
+                        <span>Starting Value</span>
+                        <strong id="historyStart">$0.00</strong>
                     </div>
 
-                    <div class="company-detail">
-                        <span>Exchange</span>
-                        <strong id="companyExchange">--</strong>
+                    <div class="performance-card">
+                        <span>Latest Value</span>
+                        <strong id="historyCurrent">$0.00</strong>
                     </div>
 
-                    <div class="company-detail">
-                        <span>Asset Type</span>
-                        <strong id="companyType">--</strong>
+                    <div class="performance-card">
+                        <span>Total Value Change</span>
+                        <strong id="historyChange">$0.00</strong>
+                    </div>
+
+                    <div class="performance-card">
+                        <span>Percentage Change</span>
+                        <strong id="historyReturn">N/A</strong>
+                    </div>
+
+                    <div class="performance-card">
+                        <span>Recorded Snapshots</span>
+                        <strong id="historyCount">0</strong>
                     </div>
 
                 </div>
 
-                <div class="company-about">
-                    <h3>About</h3>
+                <div id="performanceChartContainer"
+                    class="performance-chart-container"
+                    hidden>
 
-                    <p id="companyAbout">
-                        Company description unavailable.
-                    </p>
+                    <canvas id="performanceChart"
+                        role="img"
+                        aria-label="Historical portfolio value line chart">
+                    </canvas>
+
                 </div>
 
-                <p class="company-disclaimer">
-                    Company information is provided by a built-in
-                    reference directory and is not updated in real time.
+                <p id="performanceEmpty"
+                    class="performance-empty"
+                    aria-live="polite">
+
+                    Add stocks and update their prices to begin
+                    tracking your portfolio performance.
+
                 </p>
 
-            </div>
+                <p class="performance-note">
 
-        </section>
+                    Historical values are recorded locally when holdings
+                    or prices change. Changes may reflect purchases,
+                    removals, and price updates rather than investment
+                    returns alone. Live historical market data is not used.
 
-        <!-- Portfolio Holdings -->
+                </p>
 
-        <section class="panel">
+            </section>
 
-            <h2>My Holdings</h2>
+            <!-- Portfolio Allocation -->
 
-            <div class="table-container">
+            <section id="allocation"
+                class="panel allocation-section">
 
-                <table>
+                <span class="section-label">
+                    PORTFOLIO COMPOSITION
+                </span>
 
-                    <thead>
-                        <tr>
-                            <th>Stock</th>
-                            <th>Shares</th>
-                            <th>Purchase Price</th>
-                            <th>Current Price</th>
-                            <th>Market Value</th>
-                            <th>Profit/Loss</th>
-                            <th>Return</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+                <h2>Portfolio Allocation</h2>
 
-                    <tbody id="stockList"></tbody>
+                <p class="chart-description">
+                    Understand how your investments are distributed
+                    across your stock holdings by market value.
+                </p>
 
-                </table>
+                <div class="chart-container">
 
-            </div>
+                    <canvas id="allocationChart"
+                        role="img"
+                        aria-label="Portfolio allocation by stock">
+                    </canvas>
 
-        </section>
+                </div>
+
+                <p id="allocationEmpty" aria-live="polite">
+
+                    Add stocks to view your portfolio allocation.
+
+                </p>
+
+            </section>
+
+            <!-- Add Stock -->
+
+            <section id="add-stock" class="panel">
+
+                <span class="section-label">
+                    PORTFOLIO MANAGEMENT
+                </span>
+
+                <h2>Add a Stock</h2>
+
+                <p class="search-description">
+
+                    Search by stock symbol or company name,
+                    then enter your investment details.
+
+                </p>
+
+                <form id="stockForm">
+
+                    <div class="form-group">
+
+                        <label for="ticker">Stock Symbol</label>
+
+                        <div class="stock-search-container">
+
+                            <input type="text"
+                                id="ticker"
+                                placeholder="Search stocks (NVDA, Apple...)"
+                                autocomplete="off"
+                                spellcheck="false"
+                                role="combobox"
+                                aria-label="Search stocks"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-controls="stockSuggestions"
+                                required>
+
+                            <div id="stockSuggestions"
+                                class="stock-suggestions"
+                                role="listbox"
+                                aria-label="Matching stocks"
+                                hidden>
+                            </div>
+
+                            <p id="selectedCompany"
+                                class="selected-company"
+                                aria-live="polite">
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="shares">Number of Shares</label>
+
+                        <input type="number"
+                            id="shares"
+                            placeholder="Number of Shares"
+                            min="0.000001"
+                            step="any"
+                            required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="purchasePrice">
+                            Purchase Price ($)
+                        </label>
+
+                        <input type="number"
+                            id="purchasePrice"
+                            placeholder="Purchase Price"
+                            min="0"
+                            step="any"
+                            required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="currentPrice">
+                            Current Price ($)
+                        </label>
+
+                        <input type="number"
+                            id="currentPrice"
+                            placeholder="Current Price"
+                            min="0"
+                            step="any"
+                            required>
+
+                    </div>
+
+                    <div class="form-group form-action">
+
+                        <button type="submit">
+                            Add Stock
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p class="search-note">
+
+                    Search includes selected popular stocks and ETFs.
+                    Other ticker symbols can be entered manually.
+                    Fractional shares are supported.
+
+                </p>
+
+            </section>
+
+            <!-- Company Information -->
+
+            <section id="company" class="panel company-section">
+
+                <span class="section-label">
+                    INVESTMENT RESEARCH
+                </span>
+
+                <h2>Company Information</h2>
+
+                <p class="company-description">
+
+                    Explore company profiles, sectors, industries,
+                    and stock exchange information.
+
+                </p>
+
+                <div id="companyEmpty" class="company-empty">
+
+                    <p>
+                        Select a stock from the search dropdown
+                        to view its company information.
+                    </p>
+
+                </div>
+
+                <div id="companyInfo"
+                    class="company-info"
+                    aria-live="polite"
+                    hidden>
+
+                    <div class="company-header">
+
+                        <div id="companyLogo"
+                            class="company-logo"
+                            aria-hidden="true">
+                            --
+                        </div>
+
+                        <div class="company-title">
+
+                            <h3 id="companyTicker">--</h3>
+
+                            <p id="companyName">--</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="company-details">
+
+                        <div class="company-detail">
+
+                            <span>Sector</span>
+
+                            <strong id="companySector">--</strong>
+
+                        </div>
+
+                        <div class="company-detail">
+
+                            <span>Industry</span>
+
+                            <strong id="companyIndustry">--</strong>
+
+                        </div>
+
+                        <div class="company-detail">
+
+                            <span>Exchange</span>
+
+                            <strong id="companyExchange">--</strong>
+
+                        </div>
+
+                        <div class="company-detail">
+
+                            <span>Asset Type</span>
+
+                            <strong id="companyType">--</strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="company-about">
+
+                        <h3>About</h3>
+
+                        <p id="companyAbout">
+                            Company description unavailable.
+                        </p>
+
+                    </div>
+
+                    <p class="company-disclaimer">
+
+                        Company information is provided by a built-in
+                        reference directory and is not updated in real time.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- Portfolio Holdings -->
+
+            <section id="holdings-section" class="panel">
+
+                <span class="section-label">
+                    YOUR INVESTMENTS
+                </span>
+
+                <h2>My Holdings</h2>
+
+                <p class="table-description">
+
+                    Review your positions, update stock prices,
+                    and manage your investments.
+
+                </p>
+
+                <div class="table-container"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Portfolio holdings table">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">Stock</th>
+
+                                <th scope="col">Shares</th>
+
+                                <th scope="col">Purchase Price</th>
+
+                                <th scope="col">Current Price</th>
+
+                                <th scope="col">Market Value</th>
+
+                                <th scope="col">Profit/Loss</th>
+
+                                <th scope="col">Return</th>
+
+                                <th scope="col">Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="stockList"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
 
         <!-- Footer -->
 
-        <footer>
+        <footer class="dashboard-footer">
 
-            <p>
+            <div class="footer-main">
+
+                <div>
+
+                    <h3>Stock Portfolio Tracker</h3>
+
+                    <p>
+                        Investment Management Dashboard
+                    </p>
+
+                </div>
+
+                <div class="footer-links">
+
+                    <a href="https://github.com/Jetlife105/Stock-Portfolio-Tracker"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        GitHub Repository
+
+                    </a>
+
+                    <a href="#overview">
+                        Back to Top
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="footer-disclaimer">
+
+                <p>
+                    Stock prices are manually entered.
+                    Stock search and company profiles use a built-in directory.
+                </p>
+
+                <p>
+                    Portfolio holdings and historical performance
+                    are stored locally in your browser.
+                </p>
+
+                <p>
+                    This application is designed for educational
+                    and personal portfolio tracking purposes.
+                </p>
+
+            </div>
+
+            <p class="copyright">
+
                 Stock Portfolio Tracker |
-                Investment Management Dashboard
-            </p>
+                Modern Development Tools Final Project
 
-            <p>
-                Stock prices are manually entered.
-                Stock search and company profiles use a built-in directory.
-            </p>
-
-            <p>
-                Portfolio holdings and historical performance
-                are stored locally in your browser.
             </p>
 
         </footer>
