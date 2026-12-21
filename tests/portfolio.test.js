@@ -300,3 +300,203 @@ describe("Stock Portfolio Tracker", () => {
     });
 
 });
+
+
+// ==========================================
+// HISTORICAL PORTFOLIO PERFORMANCE TESTS
+// ==========================================
+
+describe("Historical Portfolio Performance", () => {
+
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        localStorage.clear();
+
+        vi.spyOn(window, "alert")
+            .mockImplementation(() => {});
+
+        loadApp();
+    });
+
+    function getHistory() {
+        return JSON.parse(
+            localStorage.getItem("portfolioHistory") || "[]"
+        );
+    }
+
+    it("starts with an empty portfolio history", () => {
+        expect(getHistory()).toHaveLength(0);
+
+        expect(
+            document.getElementById("historyCount").textContent
+        ).toBe("0");
+
+        expect(
+            document.getElementById("clearHistory").disabled
+        ).toBe(true);
+    });
+
+    it("records the first portfolio snapshot", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        const history = getHistory();
+
+        expect(history).toHaveLength(1);
+        expect(history[0].value).toBe(1200);
+        expect(history[0].timestamp).toBeDefined();
+
+        expect(
+            document.getElementById("historyCount").textContent
+        ).toBe("1");
+    });
+
+    it("records a snapshot when a stock price changes", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        vi.spyOn(window, "prompt")
+            .mockReturnValue("150");
+
+        findHoldingButton("Update Price").click();
+
+        const history = getHistory();
+
+        expect(history).toHaveLength(2);
+        expect(history[0].value).toBe(1200);
+        expect(history[1].value).toBe(1500);
+    });
+
+    it("calculates historical value changes correctly", () => {
+        addStock("AAPL", 10, 100, 100);
+
+        vi.spyOn(window, "prompt")
+            .mockReturnValue("150");
+
+        findHoldingButton("Update Price").click();
+
+        expect(
+            document.getElementById("historyStart").textContent
+        ).toBe("$1,000.00");
+
+        expect(
+            document.getElementById("historyCurrent").textContent
+        ).toBe("$1,500.00");
+
+        expect(
+            document.getElementById("historyChange").textContent
+        ).toBe("+$500.00");
+
+        expect(
+            document.getElementById("historyReturn").textContent
+        ).toBe("+50.00%");
+    });
+
+    it("calculates negative historical changes correctly", () => {
+        addStock("NVDA", 10, 100, 100);
+
+        vi.spyOn(window, "prompt")
+            .mockReturnValue("80");
+
+        findHoldingButton("Update Price").click();
+
+        expect(
+            document.getElementById("historyChange").textContent
+        ).toBe("-$200.00");
+
+        expect(
+            document.getElementById("historyReturn").textContent
+        ).toBe("-20.00%");
+
+        expect(
+            document.getElementById("historyReturn").className
+        ).toBe("negative");
+    });
+
+    it("avoids duplicate consecutive snapshots", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        vi.spyOn(window, "prompt")
+            .mockReturnValue("120");
+
+        findHoldingButton("Update Price").click();
+
+        expect(getHistory()).toHaveLength(1);
+    });
+
+    it("preserves historical data after reloading", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        vi.spyOn(window, "prompt")
+            .mockReturnValue("150");
+
+        findHoldingButton("Update Price").click();
+
+        loadApp();
+
+        const history = getHistory();
+
+        expect(history).toHaveLength(2);
+        expect(history[1].value).toBe(1500);
+
+        expect(
+            document.getElementById("historyCount").textContent
+        ).toBe("2");
+    });
+
+    it("records a zero portfolio value after removing all holdings", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        findHoldingButton("Remove").click();
+
+        const history = getHistory();
+
+        expect(history).toHaveLength(2);
+        expect(history[1].value).toBe(0);
+
+        expect(
+            document.getElementById("historyReturn").textContent
+        ).toBe("-100.00%");
+    });
+
+    it("clears historical data without deleting stock holdings", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        vi.spyOn(window, "confirm")
+            .mockReturnValue(true);
+
+        document.getElementById("clearHistory").click();
+
+        expect(getHistory()).toHaveLength(0);
+
+        expect(
+            document.getElementById("historyCount").textContent
+        ).toBe("0");
+
+        expect(
+            document.getElementById("holdings").textContent
+        ).toBe("1");
+
+        const savedStocks = JSON.parse(
+            localStorage.getItem("stocks")
+        );
+
+        expect(savedStocks).toHaveLength(1);
+        expect(savedStocks[0].ticker).toBe("AAPL");
+    });
+
+    it("preserves historical data when clearing is canceled", () => {
+        addStock("AAPL", 10, 100, 120);
+
+        vi.spyOn(window, "confirm")
+            .mockReturnValue(false);
+
+        document.getElementById("clearHistory").click();
+
+        expect(getHistory()).toHaveLength(1);
+
+        expect(
+            document.getElementById("historyCount").textContent
+        ).toBe("1");
+    });
+
+});
+
